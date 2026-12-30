@@ -1,6 +1,6 @@
 import * as Location from 'expo-location';
-import { CameraView, useCameraPermissions } from 'expo-camera';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import * as ImagePicker from 'expo-image-picker';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Card, Chip, GovtHeader, Notice, PrimaryButton, StatusPill } from '../components/ui';
 import { api, ApiError, API_BASE_URL } from '../services/api';
@@ -24,13 +24,9 @@ export function DashboardScreen({ session }: { session: Session }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [cameraPermission, requestCameraPermission] = useCameraPermissions();
-  const cameraRef = useRef<CameraView>(null);
   const [faceOpen, setFaceOpen] = useState(false);
   const [facePhoto, setFacePhoto] = useState<string | null>(null);
   const [pendingKind, setPendingKind] = useState<'check-in' | 'check-out'>('check-in');
-  const [facing, setFacing] = useState<'front' | 'back'>('front');
-  const [cameraReady, setCameraReady] = useState(false);
   const [cameraError, setCameraError] = useState('');
 
   const loadToday = useCallback(async () => {
@@ -85,28 +81,31 @@ export function DashboardScreen({ session }: { session: Session }) {
       setError('Pehle GPS location lein (ya demo location chunein).');
       return;
     }
-    if (!cameraPermission?.granted) {
-      const res = await requestCameraPermission();
-      if (!res.granted) {
-        setError('Face verification ke liye camera permission chahiye.');
-        return;
-      }
+    const perm = await ImagePicker.requestCameraPermissionsAsync();
+    if (!perm.granted) {
+      setError('Face verification ke liye camera permission chahiye. Phone Settings mein Expo Go ko Camera allow karein.');
+      return;
     }
     setPendingKind(kind);
     setFacePhoto(null);
-    setFacing('front');
-    setCameraReady(false);
     setCameraError('');
     setFaceOpen(true);
   }
 
   async function captureFace() {
     try {
-      const photo = await cameraRef.current?.takePictureAsync({ quality: 0.5 });
-      if (photo?.uri) setFacePhoto(photo.uri);
+      // System camera (front) - reliable in Expo Go, no black preview.
+      const result = await ImagePicker.launchCameraAsync({
+        cameraType: ImagePicker.CameraType.front,
+        quality: 0.5,
+        allowsEditing: false,
+      });
+      if (!result.canceled && result.assets[0]?.uri) {
+        setFacePhoto(result.assets[0].uri);
+        setCameraError('');
+      }
     } catch {
-      setError('Photo nahi li ja saki. Dobara try karein.');
-      setFaceOpen(false);
+      setCameraError('Camera nahi khula. Phone Settings mein Expo Go ko Camera permission dein, phir dobara try karein.');
     }
   }
 
@@ -227,29 +226,15 @@ export function DashboardScreen({ session }: { session: Session }) {
         <View style={styles.faceWrap}>
           <Text style={styles.faceTitle}>Face Verification • चेहरा सत्यापन</Text>
           <Text style={styles.faceHint}>
-            {mode === 'aadhaar_face' ? 'Aadhaar Face mode (demo)' : 'Own Face System mode (demo)'} — chehra gol ghare mein rakhein, achhi roshni mein photo lein.
+            {mode === 'aadhaar_face' ? 'Aadhaar Face mode (demo)' : 'Own Face System mode (demo)'} — achhi roshni mein saaf selfie lein.
           </Text>
           {cameraError ? <Notice text={cameraError} tone="error" /> : null}
-          {!cameraPermission?.granted ? (
-            <Card>
-              <Text style={styles.body}>Face verification ke liye camera permission chahiye.</Text>
-              <PrimaryButton title="Camera permission dein" onPress={async () => { const r = await requestCameraPermission(); if (!r.granted) setCameraError('Camera permission nahi mili. Phone Settings > Apps > Expo Go > Permissions > Camera allow karein, phir app dobara kholein.'); }} />
-            </Card>
-          ) : facePhoto ? (
+          {facePhoto ? (
             <Image source={{ uri: facePhoto }} style={styles.facePreview} />
           ) : (
-            <View style={styles.faceCameraBox}>
-              <CameraView
-                key={facing}
-                ref={cameraRef}
-                style={styles.faceCamera}
-                facing={facing}
-                active={faceOpen}
-                onCameraReady={() => setCameraReady(true)}
-                onMountError={(e) => setCameraError(`Camera start nahi hua: ${e.message}. Neeche camera badal kar try karein.`)}
-              />
-              <View style={styles.faceCircle} pointerEvents="none" />
-              {!cameraReady ? <Text style={styles.faceLoading}>Camera khul raha hai…</Text> : null}
+            <View style={styles.facePlaceholder}>
+              <Text style={styles.facePlaceholderText}>📷</Text>
+              <Text style={styles.body}>Neeche button dabate hi phone ka front camera khulega. Selfie lein, phir verify karein.</Text>
             </View>
           )}
           {facePhoto ? (
@@ -258,10 +243,7 @@ export function DashboardScreen({ session }: { session: Session }) {
               <PrimaryButton title="Dobara photo lein" variant="outline" onPress={() => setFacePhoto(null)} />
             </>
           ) : (
-            <>
-              <PrimaryButton title="Photo lein • Capture" onPress={captureFace} loading={!cameraReady && Boolean(cameraPermission?.granted)} />
-              <PrimaryButton title={facing === 'front' ? 'Back camera try karein' : 'Front camera try karein'} variant="outline" onPress={() => { setCameraReady(false); setCameraError(''); setFacing(facing === 'front' ? 'back' : 'front'); }} />
-            </>
+<PrimaryButton title="Front camera kholein • Photo lein" onPress={captureFace} />
           )}
           <PrimaryButton title="Cancel" variant="outline" onPress={() => setFaceOpen(false)} />
         </View>
@@ -474,5 +456,7 @@ const styles = StyleSheet.create({
   faceCamera: { flex: 1 },
   faceCircle: { position: 'absolute', alignSelf: 'center', top: 55, width: 250, height: 250, borderRadius: 125, borderWidth: 3, borderColor: '#ffffff' },
   facePreview: { height: 380, borderRadius: 16, marginBottom: spacing.md },
+  facePlaceholder: { height: 300, borderRadius: 16, marginBottom: spacing.md, backgroundColor: colors.surface ?? '#eef3ee', alignItems: 'center', justifyContent: 'center', padding: spacing.md },
+  facePlaceholderText: { fontSize: 56, marginBottom: spacing.sm },
   faceLoading: { position: 'absolute', alignSelf: 'center', bottom: 16, color: '#ffffff', fontWeight: '800', backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
 });

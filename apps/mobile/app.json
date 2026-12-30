@@ -49,6 +49,12 @@
         {
           "cameraPermission": "GeoAttend face verification ke liye camera use karta hai."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "GeoAttend face verification ke liye camera use karta hai."
+        }
       ]
     ],
     "extra": {

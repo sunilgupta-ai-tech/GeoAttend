@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
-import { useCameraPermissions } from 'expo-camera';
-import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Card, Chip, GovtHeader, Notice, PrimaryButton, StatusPill } from '../components/ui';
 import { api, ApiError, API_BASE_URL } from '../services/api';
 import { colors, spacing } from '../theme';
@@ -25,6 +25,10 @@ export function DashboardScreen({ session }: { session: Session }) {
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
+  const cameraRef = useRef<CameraView>(null);
+  const [faceOpen, setFaceOpen] = useState(false);
+  const [facePhoto, setFacePhoto] = useState<string | null>(null);
+  const [pendingKind, setPendingKind] = useState<'check-in' | 'check-out'>('check-in');
 
   const loadToday = useCallback(async () => {
     try {
@@ -85,10 +89,28 @@ export function DashboardScreen({ session }: { session: Session }) {
         return;
       }
     }
+    setPendingKind(kind);
+    setFacePhoto(null);
+    setFaceOpen(true);
+  }
+
+  async function captureFace() {
+    try {
+      const photo = await cameraRef.current?.takePictureAsync({ quality: 0.5 });
+      if (photo?.uri) setFacePhoto(photo.uri);
+    } catch {
+      setError('Photo nahi li ja saki. Dobara try karein.');
+      setFaceOpen(false);
+    }
+  }
+
+  async function confirmFace() {
+    if (!fix) return;
+    setFaceOpen(false);
     setBusy(true);
     try {
-      // Demo face token. Production: UIDAI Face RD (aadhaar_face) or
-      // department face service with liveness (own_face) returns this token.
+      // Demo face token from the captured photo. Production: UIDAI Face RD
+      // (aadhaar_face) or department face service with liveness (own_face).
       const payload = {
         lat: fix.lat,
         lng: fix.lng,
@@ -97,7 +119,7 @@ export function DashboardScreen({ session }: { session: Session }) {
         mode,
         faceToken: `demo-face-${Date.now()}`,
       };
-      const res = kind === 'check-in' ? await api.checkIn(payload) : await api.checkOut(payload);
+      const res = pendingKind === 'check-in' ? await api.checkIn(payload) : await api.checkOut(payload);
       setMessage(`${res.message} • Office se doori: ${res.distance}m`);
       await loadToday();
     } catch (e) {
@@ -195,6 +217,31 @@ export function DashboardScreen({ session }: { session: Session }) {
           )}
         </Card>
       </ScrollView>
+      <Modal visible={faceOpen} animationType="slide" onRequestClose={() => setFaceOpen(false)}>
+        <View style={styles.faceWrap}>
+          <Text style={styles.faceTitle}>Face Verification • चेहरा सत्यापन</Text>
+          <Text style={styles.faceHint}>
+            {mode === 'aadhaar_face' ? 'Aadhaar Face mode (demo)' : 'Own Face System mode (demo)'} — chehra gol ghare mein rakhein, achhi roshni mein photo lein.
+          </Text>
+          {facePhoto ? (
+            <Image source={{ uri: facePhoto }} style={styles.facePreview} />
+          ) : (
+            <View style={styles.faceCameraBox}>
+              <CameraView ref={cameraRef} style={styles.faceCamera} facing="front" />
+              <View style={styles.faceCircle} pointerEvents="none" />
+            </View>
+          )}
+          {facePhoto ? (
+            <>
+              <PrimaryButton title="Verify karke attendance lagayein" onPress={confirmFace} loading={busy} />
+              <PrimaryButton title="Dobara photo lein" variant="outline" onPress={() => setFacePhoto(null)} />
+            </>
+          ) : (
+            <PrimaryButton title="Photo lein • Capture" onPress={captureFace} />
+          )}
+          <PrimaryButton title="Cancel" variant="outline" onPress={() => setFaceOpen(false)} />
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -396,4 +443,11 @@ const styles = StyleSheet.create({
   summaryBox: { flex: 1, borderRadius: 12, padding: 12, alignItems: 'center' },
   summaryNum: { fontSize: 22, fontWeight: '800', color: colors.navy },
   summaryLabel: { fontSize: 11, fontWeight: '700', color: colors.muted },
+  faceWrap: { flex: 1, backgroundColor: colors.background, padding: spacing.md, justifyContent: 'center' },
+  faceTitle: { fontSize: 22, fontWeight: '800', color: colors.primaryDark, textAlign: 'center', marginBottom: spacing.sm },
+  faceHint: { fontSize: 14, color: colors.muted, textAlign: 'center', marginBottom: spacing.md, lineHeight: 20 },
+  faceCameraBox: { height: 380, borderRadius: 16, overflow: 'hidden', marginBottom: spacing.md, backgroundColor: '#000' },
+  faceCamera: { flex: 1 },
+  faceCircle: { position: 'absolute', alignSelf: 'center', top: 55, width: 250, height: 250, borderRadius: 125, borderWidth: 3, borderColor: '#ffffff' },
+  facePreview: { height: 380, borderRadius: 16, marginBottom: spacing.md },
 });

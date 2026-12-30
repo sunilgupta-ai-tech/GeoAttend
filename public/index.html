@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoAttend</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><h1>GeoAttend</h1><p>Jharkhand Department • Biometric Attendance (Demo)</p></header>
+<main>
+  <section id="authCard" class="card">
+    <div class="tabs"><button id="tabLogin" class="active">Login</button><button id="tabRegister">Register</button></div>
+
+    <form id="loginForm">
+      <label>Mobile number<input id="loginMobile" inputmode="numeric" maxlength="10" value="7777777777" required></label>
+      <button type="button" id="otpBtn">Send OTP</button>
+      <label>OTP<input id="loginOtp" inputmode="numeric" maxlength="6" placeholder="Demo OTP: 123456"></label>
+      <button class="primary">Login</button>
+      <p class="hint">Demo: Admin 9999999999 • Nodal 8888888888 • Employee 7777777777 • OTP 123456</p>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <label>Full name<input id="regName" required></label>
+      <label>Mobile<input id="regMobile" inputmode="numeric" maxlength="10" required></label>
+      <label>Employee code<input id="regCode" required></label>
+      <label>Location<select id="regLocation"></select></label>
+      <label>Aadhaar last 4 digits only<input id="regAadhaar" inputmode="numeric" maxlength="4" required></label>
+      <label>Attendance mode<select id="regMode"><option value="aadhaar_face">Aadhaar face authentication</option><option value="own_face">Own face system</option></select></label>
+      <button class="primary">Register</button>
+      <p class="hint">Demo mode: full Aadhaar number is never asked or stored.</p>
+    </form>
+  </section>
+
+  <section id="appCard" class="card hidden">
+    <div class="row"><div><h2 id="userName"></h2><p id="userMeta" class="hint"></p></div><button id="logoutBtn">Logout</button></div>
+    <label>Face mode
+      <select id="mode"><option value="aadhaar_face">Aadhaar face authentication</option><option value="own_face">Own face system</option></select>
+    </label>
+    <video id="camera" autoplay playsinline muted class="hidden"></video>
+    <button id="cameraBtn">Open camera (face demo)</button>
+    <div class="grid">
+      <button id="checkInBtn" class="primary big">Check In</button>
+      <button id="checkOutBtn" class="big">Check Out</button>
+    </div>
+    <button id="demoInsideBtn">Use demo location: inside office</button>
+    <button id="demoOutsideBtn">Use demo location: outside radius</button>
+    <p id="gpsText" class="hint">GPS: not captured yet</p>
+    <h3>My attendance</h3><div id="myAttendance"></div>
+    <h3>Exception request</h3>
+    <form id="exceptionForm"><input id="exceptionReason" placeholder="Reason: field duty / GPS issue / tour" required><button>Send request</button></form>
+  </section>
+
+  <section id="adminCard" class="card hidden">
+    <h2>Admin / Nodal</h2>
+    <button id="reportBtn" class="primary">Load today's report</button>
+    <div id="report"></div>
+    <h3>Pending employees</h3><div id="pendingEmployees"></div>
+    <h3>Exceptions</h3><div id="exceptions"></div>
+    <h3>Add location</h3>
+    <form id="locationForm">
+      <input id="locName" placeholder="Location name" required>
+      <select id="locType"><option>office</option><option>school</option><option>hospital</option><option>field</option></select>
+      <input id="locDistrict" placeholder="District" required>
+      <input id="locBlock" placeholder="Block / Circle">
+      <div class="grid"><input id="locLat" placeholder="Latitude" required><input id="locLng" placeholder="Longitude" required></div>
+      <button>Add location (500m radius)</button>
+    </form>
+  </section>
+  <p id="msg" role="status"></p>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

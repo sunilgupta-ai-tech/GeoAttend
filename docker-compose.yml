@@ -1,0 +1,25 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      JWT_SECRET: ${JWT_SECRET:-change-this-in-production}
+      DATABASE_URL: postgres://geoattend:geoattend@db:5432/geoattend
+    depends_on:
+      - db
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: geoattend
+      POSTGRES_USER: geoattend
+      POSTGRES_PASSWORD: geoattend
+    ports:
+      - "5432:5432"
+    volumes:
+      - geoattend-db:/var/lib/postgresql/data
+      - ./db/migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+volumes:
+  geoattend-db:

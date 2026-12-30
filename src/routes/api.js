@@ -62,7 +62,10 @@ router.post('/auth/otp/request', validate(z.object({ mobile: z.string().regex(/^
 
 router.post('/auth/otp/verify', validate(z.object({ mobile: z.string(), otp: z.string().min(4).max(6), deviceId: z.string().optional() })), (req, res) => {
   const rec = store.db.otps[req.body.mobile];
-  if (!rec || rec.otp !== req.body.otp || rec.expiresAt < Date.now()) return res.status(401).json({ error: 'Invalid or expired OTP' });
+  // Demo mode: the fixed dummy OTP always works, even after a backend
+  // restart or the 5-minute window. Production uses real SMS OTP only.
+  const demoOk = !config.isProduction && req.body.otp === config.devOtp;
+  if (!demoOk && (!rec || rec.otp !== req.body.otp || rec.expiresAt < Date.now())) return res.status(401).json({ error: 'Invalid or expired OTP' });
   delete store.db.otps[req.body.mobile];
   const user = store.db.users.find((u) => u.mobile === req.body.mobile);
   if (req.body.deviceId) {

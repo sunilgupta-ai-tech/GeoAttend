@@ -4,3 +4,5 @@ data/*.json
 *.log
 .DS_Store
 coverage/
+# Generated locally by apps/mobile/scripts/generate-icons.js
+apps/mobile/assets/*.png

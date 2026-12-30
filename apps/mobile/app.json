@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "GeoAttend",
+    "slug": "geoattend",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.gov.jharkhand.geoattend",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "GeoAttend attendance ke liye aapki location office radius se check karta hai.",
+        "NSCameraUsageDescription": "GeoAttend face verification ke liye camera use karta hai."
+      }
+    },
+    "android": {
+      "package": "in.gov.jharkhand.geoattend",
+      "adaptiveIcon": {
+        "backgroundColor": "#14532d",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "scheme": "geoattend",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#14532d"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "GeoAttend attendance ke liye aapki location office radius se check karta hai."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "GeoAttend face verification ke liye camera use karta hai."
+        }
+      ]
+    ],
+    "extra": {
+      "apiBaseUrl": ""
+    }
+  }
+}

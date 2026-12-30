@@ -27,7 +27,7 @@ Both modes are included:
 
 | Layer | Phase 1 local | Production path |
 |---|---|---|
-| Mobile | Mobile-first PWA served by backend | React Native app reusing same APIs |
+| Mobile | React Native (Expo) app in `apps/mobile` + mobile-first PWA | Same app, EAS store builds |
 | Backend | Node.js + Express | Same, behind HTTPS/load balancer |
 | Auth | OTP (dummy `123456`) + JWT | SMS OTP provider + JWT |
 | Database | In-memory dummy seed (no setup) | PostgreSQL + PostGIS (`db/migrations/001_init.sql`) |
@@ -69,6 +69,47 @@ For phone on same Wi-Fi, use your computer IP, for example `http://192.168.1.10:
 | Employee | `7777777777` |
 
 Try: Login as employee -> **Use demo location: inside office** -> **Check In** -> **Check Out**. Then login as Admin -> **Load today's report**.
+
+## Run the mobile app (Android + iOS, step by step)
+
+Prerequisites: Node.js 20+, Git, and the free **Expo Go** app on your phone.
+Phone and computer must be on the **same Wi-Fi**.
+
+Step 1 — get the code (first time) or update it:
+
+```bash
+git clone https://github.com/sunilgupta-ai-tech/GeoAttend.git
+cd GeoAttend
+# later updates: git pull
+```
+
+Step 2 — start the backend (Terminal 1, repo root):
+
+```bash
+npm install
+npm start
+```
+
+Step 3 — start the mobile app (Terminal 2):
+
+```bash
+cd apps/mobile
+npm install
+npx expo start
+```
+
+Step 4 — scan the QR code with **Expo Go** (Android) or the Camera app (iPhone).
+GeoAttend opens on your phone. It auto-connects to the backend running on the
+same computer (port 3000). If the backend is on another machine, set
+`EXPO_PUBLIC_API_BASE_URL` in `apps/mobile/.env` (see `.env.example`).
+
+Step 5 — try the flow: Welcome -> Login with a dummy login above (OTP is shown
+on screen in demo mode) -> Dashboard -> Demo location: andar -> Check-In ->
+Check-Out -> History. New Registration stays pending until Admin/Nodal approves
+it from the Report tab.
+
+Mobile checks: `cd apps/mobile && npm run typecheck`. Full mobile structure and
+notes: `apps/mobile/README.md`.
 
 Optional persistence of demo data to `data/db.json`:
 
@@ -119,6 +160,7 @@ src/
   data/store.js      demo store (replace with Postgres repository in production)
   utils/geofence.js  haversine + GPS accuracy decision
 public/              mobile-first PWA (login, register, attendance, admin)
+apps/mobile/         React Native (Expo) app: src/screens, components, services, theme, utils, types
 db/migrations/       PostgreSQL/PostGIS schema
 tests/               node:test unit + API tests
 Dockerfile, docker-compose.yml
@@ -130,6 +172,6 @@ Dockerfile, docker-compose.yml
 2. SMS OTP provider integration in `sendOtp()`.
 3. Own-face service (enrollment, liveness, encrypted templates) if that mode is selected.
 4. PostgreSQL repository implementation + HRMS employee import/sync.
-5. React Native Android/iOS app (Play Integrity / App Attest, mock-location detection, offline queue).
+5. Store builds of the React Native app via EAS (Play Integrity / App Attest, mock-location detection, offline queue).
 6. Hosting on government cloud/NIC data centre, HTTPS, backups, monitoring, log retention.
 7. Leave/tour/holiday/shift rules as per department order.

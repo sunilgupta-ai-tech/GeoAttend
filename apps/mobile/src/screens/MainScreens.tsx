@@ -243,7 +243,10 @@ export function DashboardScreen({ session }: { session: Session }) {
               <PrimaryButton title="Dobara photo lein" variant="outline" onPress={() => setFacePhoto(null)} />
             </>
           ) : (
-<PrimaryButton title="Front camera kholein • Photo lein" onPress={captureFace} />
+<>
+              <PrimaryButton title="Front camera kholein • Photo lein" onPress={captureFace} />
+              <PrimaryButton title="Demo verify (bina photo) • Emulator ke liye" variant="outline" onPress={confirmFace} loading={busy} />
+            </>
           )}
           <PrimaryButton title="Cancel" variant="outline" onPress={() => setFaceOpen(false)} />
         </View>

@@ -1,3 +1,4 @@
+// GeoAttend main screens: Dashboard, History, Profile, Report.
 import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
 import React, { useCallback, useEffect, useState } from 'react';

@@ -136,6 +136,22 @@ export function LoginScreen({
             />
           </>
         )}
+        <Card>
+          <Text style={styles.cardTitle}>Demo login • डेमो लॉगिन (tap karke bharein)</Text>
+          {[
+            { label: 'Employee — Demo Employee', mobile: '7777777777' },
+            { label: 'Nodal Officer — District Nodal Officer', mobile: '8888888888' },
+            { label: 'Admin — Department Admin', mobile: '9999999999' },
+          ].map((d) => (
+            <Pressable
+              key={d.mobile}
+              onPress={() => { setMobile(d.mobile); setOtpSent(false); setOtp(''); setDevOtp(null); setError(''); setFieldError(''); }}
+            >
+              <Text style={styles.step}>{d.label} • {d.mobile}</Text>
+            </Pressable>
+          ))}
+          <Text style={styles.step}>Registration se bana account bhi save rehta hai — approval ke baad usi mobile number se login karein.</Text>
+        </Card>
         <Text style={styles.linkText}>
           Pehli baar hai?{' '}
           <Text style={styles.link} onPress={onRegister}>Registration karein</Text>

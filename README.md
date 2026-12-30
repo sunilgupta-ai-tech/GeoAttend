@@ -111,11 +111,10 @@ it from the Report tab.
 Mobile checks: `cd apps/mobile && npm run typecheck`. Full mobile structure and
 notes: `apps/mobile/README.md`.
 
-Optional persistence of demo data to `data/db.json`:
-
-```powershell
-$env:GEOATTEND_PERSIST="1"; npm start
-```
+Demo registrations are saved automatically to `data/db.json`, so an employee
+registered in the app can log in later even after the backend restarts
+(after Admin/Nodal approval). Delete `data/db.json` to reset to dummy seed
+data, or set `GEOATTEND_PERSIST=0` to disable saving.
 
 ## Tests
 

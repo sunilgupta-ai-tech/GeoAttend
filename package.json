@@ -17,7 +17,7 @@
     "dev": "node --watch src/server.js",
     "seed:print": "node -e \"const {seed}=require('./src/data/seed'); console.log(JSON.stringify(seed(),null,2))\"",
     "start": "node src/server.js",
-    "test": "node --test \"tests/*.test.js\""
+    "test": "NODE_ENV=test node --test \"tests/*.test.js\""
   },
   "type": "commonjs",
   "version": "1.0.0"

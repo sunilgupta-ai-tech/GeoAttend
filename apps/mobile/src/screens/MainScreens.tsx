@@ -1,6 +1,5 @@
 // GeoAttend main screens: Dashboard, History, Profile, Report.
 import * as Location from 'expo-location';
-import * as ImagePicker from 'expo-image-picker';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Card, Chip, GovtHeader, Notice, PrimaryButton, StatusPill } from '../components/ui';
@@ -82,32 +81,17 @@ export function DashboardScreen({ session }: { session: Session }) {
       setError('Pehle GPS location lein (ya demo location chunein).');
       return;
     }
-    const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) {
-      setError('Face verification ke liye camera permission chahiye. Phone Settings mein Expo Go ko Camera allow karein.');
-      return;
-    }
     setPendingKind(kind);
     setFacePhoto(null);
     setCameraError('');
     setFaceOpen(true);
   }
 
-  async function captureFace() {
-    try {
-      // System camera (front) - reliable in Expo Go, no black preview.
-      const result = await ImagePicker.launchCameraAsync({
-        cameraType: ImagePicker.CameraType.front,
-        quality: 0.5,
-        allowsEditing: false,
-      });
-      if (!result.canceled && result.assets[0]?.uri) {
-        setFacePhoto(result.assets[0].uri);
-        setCameraError('');
-      }
-    } catch {
-      setCameraError('Camera nahi khula. Phone Settings mein Expo Go ko Camera permission dein, phir dobara try karein.');
-    }
+  function captureFace() {
+    // Demo capture placeholder. Production uses UIDAI Face RD / own face
+    // service with liveness; no image-picker dependency is needed for demo.
+    setFacePhoto('demo');
+    setCameraError('');
   }
 
   async function confirmFace() {
@@ -230,7 +214,7 @@ export function DashboardScreen({ session }: { session: Session }) {
             {mode === 'aadhaar_face' ? 'Aadhaar Face mode (demo)' : 'Own Face System mode (demo)'} — achhi roshni mein saaf selfie lein.
           </Text>
           {cameraError ? <Notice text={cameraError} tone="error" /> : null}
-          {facePhoto ? (
+          {facePhoto && facePhoto !== 'demo' ? (
             <Image source={{ uri: facePhoto }} style={styles.facePreview} />
           ) : (
             <View style={styles.facePlaceholder}>

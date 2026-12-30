@@ -69,7 +69,9 @@ router.post('/auth/otp/verify', validate(z.object({ mobile: z.string(), otp: z.s
   delete store.db.otps[req.body.mobile];
   const user = store.db.users.find((u) => u.mobile === req.body.mobile);
   if (req.body.deviceId) {
-    if (user.deviceId && user.deviceId !== req.body.deviceId) return res.status(403).json({ error: 'Another device is already bound. Ask nodal officer to reset device.' });
+    // Demo mode allows switching between phone and emulator for testing.
+    // Production keeps one-device binding; nodal officer resets it.
+    if (config.isProduction && user.deviceId && user.deviceId !== req.body.deviceId) return res.status(403).json({ error: 'Another device is already bound. Ask nodal officer to reset device.' });
     user.deviceId = req.body.deviceId;
   }
   store.audit(user.id, 'auth.login', {});
